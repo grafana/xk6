@@ -363,7 +363,7 @@ jobs:
           Add-AppxPackage $appxBundleFile
 
       - name: Get WinGet token
-        uses: grafana/shared-workflows/actions/get-vault-secrets@a53fc80bc30b0a16a262520465db899fa3af08b7 # v1.3.2
+        uses: grafana/shared-workflows/actions/get-vault-secrets@a53fc80bc30b0a16a262520465db899fa3af08b7 # get-vault-secrets/v1.3.2
         id: get-token
         with:
           export_env: false

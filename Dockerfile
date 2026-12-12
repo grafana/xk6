@@ -7,7 +7,7 @@ ARG GOVULNCHECK_VERSION=v1.7.0
 
 # Patched releases of transitive dependencies that gosec and govulncheck still
 # pin to vulnerable versions. Keep these overrides in sync in both Dockerfiles.
-ARG XMOD_VERSION=v0.42.0
+ARG XMOD_VERSION=v0.44.0
 ARG XNET_VERSION=v0.62.0
 ARG XCRYPTO_VERSION=v0.58.1-0.20261009181718-2f1f834330b2
 ARG GRPC_VERSION=v1.85.0

@@ -6,11 +6,9 @@ ARG GOSEC_VERSION=v2.30.0
 ARG GOVULNCHECK_VERSION=v1.11.0
 
 # Overrides for transitive dependencies that gosec or govulncheck pin to
-# vulnerable versions. None are needed at the moment: the versions both tools
-# resolve to have no known vulnerabilities. To force a patched release, declare
-# it here (e.g. ARG XNET_VERSION=v0.65.0), pull it into the builder stage and add
-# it to the override 'go get' in the tools RUN below. Keep these overrides in
-# sync in both Dockerfiles.
+# vulnerable versions; none needed now. To add one, declare it here (e.g.
+# ARG XNET_VERSION=v0.65.0) and in the builder stage, and 'go get' it in the
+# tools RUN below. Keep both Dockerfiles in sync.
 
 # ==========================================
 # STAGE 1: Builder (for govulncheck and gosec)
@@ -37,14 +35,10 @@ ENV GOSEC_VERSION=${GOSEC_VERSION} \
     GOOS=${TARGETOS} \
     GOARCH=${TARGETARCH}
 
-# Build both security tools from a throwaway module. 'go install tool@version'
-# would honour each tool's own go.mod pins; a scratch module resolves both tools
-# together and lets us force patched dependency releases in when needed, with a
-# second 'go get' between the tools one and the builds, for example:
-#     go get golang.org/x/net@${XNET_VERSION} \
-#            golang.org/x/crypto@${XCRYPTO_VERSION} && \
-# Building instead of installing also drops the binaries straight into /build,
-# sidestepping the GOPATH/bin handling that makes cross-compilation awkward.
+# Build the security tools in a scratch module rather than 'go install', so
+# patched dependencies can be forced with a second 'go get' when needed, e.g.:
+#     go get golang.org/x/net@${XNET_VERSION} && \
+# Building into /build also avoids GOPATH/bin handling when cross-compiling.
 RUN mkdir /tools && cd /tools && \
     go mod init xk6-tools && \
     go get golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} \

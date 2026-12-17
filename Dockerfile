@@ -3,14 +3,14 @@ ARG GO_IMAGE=cgr.dev/chainguard/go:latest-dev@sha256:ed70318f7b4f2e4a82e1dbc363f
 
 # Define global build arguments for the tools to install from source
 ARG GOSEC_VERSION=v2.30.0
-ARG GOVULNCHECK_VERSION=v1.7.0
+ARG GOVULNCHECK_VERSION=v1.11.0
 
-# Patched releases of transitive dependencies that gosec and govulncheck still
-# pin to vulnerable versions. Keep these overrides in sync in both Dockerfiles.
-ARG XMOD_VERSION=v0.44.0
-ARG XNET_VERSION=v0.62.0
-ARG XCRYPTO_VERSION=v0.58.1-0.20261009181718-2f1f834330b2
-ARG GRPC_VERSION=v1.85.0
+# Overrides for transitive dependencies that gosec or govulncheck pin to
+# vulnerable versions. None are needed at the moment: the versions both tools
+# resolve to have no known vulnerabilities. To force a patched release, declare
+# it here (e.g. ARG XNET_VERSION=v0.65.0), pull it into the builder stage and add
+# it to the override 'go get' in the tools RUN below. Keep these overrides in
+# sync in both Dockerfiles.
 
 # ==========================================
 # STAGE 1: Builder
@@ -20,10 +20,6 @@ FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS builder
 # Pull global ARGs into this stage's scope
 ARG GOSEC_VERSION
 ARG GOVULNCHECK_VERSION
-ARG XMOD_VERSION
-ARG XNET_VERSION
-ARG XCRYPTO_VERSION
-ARG GRPC_VERSION
 
 # Docker automatically injects these during multi-platform builds
 ARG TARGETOS
@@ -43,18 +39,17 @@ ENV GOSEC_VERSION=${GOSEC_VERSION} \
     GOARCH=${TARGETARCH}
 
 # Build the security tools from a throwaway module. 'go install tool@version'
-# would honour the tools' own go.mod pins, which still reference vulnerable
-# releases of golang.org/x modules and google.golang.org/grpc; a scratch module lets
-# us force the patched ones in. Building instead of installing also drops the
-# binaries straight into /build, so there is no GOPATH to fish them out of.
+# would honour each tool's own go.mod pins; a scratch module resolves both tools
+# together and lets us force patched dependency releases in when needed, with a
+# second 'go get' between the tools one and the builds, for example:
+#     go get golang.org/x/net@${XNET_VERSION} \
+#            golang.org/x/crypto@${XCRYPTO_VERSION} && \
+# Building instead of installing also drops the binaries straight into /build,
+# so there is no GOPATH to fish them out of.
 RUN mkdir /tools && cd /tools && \
     go mod init xk6-tools && \
     go get golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} \
            github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION} && \
-    go get golang.org/x/mod@${XMOD_VERSION} \
-           golang.org/x/net@${XNET_VERSION} \
-           golang.org/x/crypto@${XCRYPTO_VERSION} \
-           google.golang.org/grpc@${GRPC_VERSION} && \
     go build -ldflags="-s -w" -o /build/govulncheck golang.org/x/vuln/cmd/govulncheck && \
     go build -ldflags="-s -w" -o /build/gosec github.com/securego/gosec/v2/cmd/gosec
 

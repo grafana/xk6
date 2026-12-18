@@ -155,7 +155,9 @@ jobs:
 
           if [ "${{ matrix.extension }}" == "zip" ]; then
             gh release download --repo grafana/xk6 --pattern "$PATTERN" -O xk6.zip $TAG
-            unzip -o xk6.zip xk6.exe
+            # unzip is not shipped on Windows runners; the system bsdtar reads zip archives
+            # (a plain `tar` under Git Bash resolves to GNU tar, which can't read zip)
+            /c/Windows/System32/tar.exe -xf xk6.zip xk6.exe
             mv xk6.exe it/
             VERSION_LINE=$(./it/xk6.exe version)
           else

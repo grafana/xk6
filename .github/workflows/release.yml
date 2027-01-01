@@ -233,7 +233,7 @@ jobs:
           signed-artifact-name: xk6-exe-amd64-signed
 
       - name: Download signed amd64 binary
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ${{ steps.sign-amd64.outputs.artifact-name }}
           path: packaging-amd64
@@ -287,7 +287,7 @@ jobs:
           signed-artifact-name: xk6-exe-arm64-signed
 
       - name: Download signed arm64 binary
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ${{ steps.sign-arm64.outputs.artifact-name }}
           path: packaging-arm64
